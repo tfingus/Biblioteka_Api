@@ -1,0 +1,6 @@
+@Biblioteka_Api_HostAddress = http://localhost:5269
+
+GET {{Biblioteka_Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
