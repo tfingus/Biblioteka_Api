@@ -33,14 +33,10 @@ namespace Biblioteka_Api.Controllers
         }
 
         // GET: api/authors/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<AutorOdczyt>> GetAutor(string id)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<AutorOdczyt>> GetAutor(int id)
         {
-            if (!int.TryParse(id, out int intId))
-            {
-                return NotFound();
-            }
-            var autor = await _context.Autorzy.FindAsync(intId);
+            var autor = await _context.Autorzy.FindAsync(id);
 
             if (autor == null) return NotFound();
 
@@ -77,7 +73,7 @@ namespace Biblioteka_Api.Controllers
         }
 
         // PUT: api/authors/5
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> PutAutor(string id, AutorDodaj dto)
         {
             if (!int.TryParse(id, out int intId))
@@ -106,7 +102,7 @@ namespace Biblioteka_Api.Controllers
         }
 
         // DELETE: api/authors/5
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteAutor(string id)
         {
             if (!int.TryParse(id, out int intId))

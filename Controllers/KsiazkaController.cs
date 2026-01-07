@@ -51,7 +51,7 @@ namespace Biblioteka_Api.Controllers
         }
 
         // GET: api/books/5
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<ActionResult<KsiazkaOdczyt>> GetKsiazka(int id)
         {
             var ksiazka = await _context.Ksiazki
@@ -75,7 +75,7 @@ namespace Biblioteka_Api.Controllers
         }
 
         // PUT: api/books/5
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> PutKsiazka(int id, KsiazkaDodaj dto)
         {
             var ksiazka = await _context.Ksiazki.FindAsync(id);
@@ -106,26 +106,39 @@ namespace Biblioteka_Api.Controllers
         [HttpPost]
         public async Task<ActionResult<KsiazkaOdczyt>> PostKsiazka(KsiazkaDodaj dto)
         {
-            // Walidacja czy autor istnieje
-            if (!await _context.Autorzy.AnyAsync(a => a.Id == dto.AutorId))
+            var autor = await _context.Autorzy.FindAsync(dto.AutorId);
+
+            if (autor == null)
                 return BadRequest("Podany AutorId nie istnieje.");
 
             var ksiazka = new Ksiazka
             {
                 Tytul = dto.Tytul,
                 Rok = dto.Rok,
-                AutorId = dto.AutorId // Używamy Id autora z DTO
+                AutorId = dto.AutorId
             };
 
             _context.Ksiazki.Add(ksiazka);
             await _context.SaveChangesAsync();
 
-            // CreatedAtAction musi celować w metodę GET o nazwie "GetKsiazka"
-            return CreatedAtAction(nameof(GetKsiazka), new { id = ksiazka.Id }, ksiazka);
+            var wynikDto = new KsiazkaOdczyt
+            {
+                Id = ksiazka.Id,
+                Tytul = ksiazka.Tytul,
+                Rok = ksiazka.Rok,
+                Autor = new AutorOdczyt
+                {
+                    Id = autor.Id,
+                    Imie = autor.Imie,
+                    Nazwisko = autor.Nazwisko
+                }
+            };
+
+            return CreatedAtAction(nameof(GetKsiazka), new { id = ksiazka.Id }, wynikDto);
         }
 
         // DELETE: api/books/5
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteKsiazka(int id)
         {
             var ksiazka = await _context.Ksiazki.FindAsync(id);

@@ -5,7 +5,6 @@ namespace Biblioteka_Api.DTOs
     public class AutorOdczyt
     {
         [JsonPropertyName("id")]
-
         public int Id { get; set; }
 
         [JsonPropertyName("first_name")]
